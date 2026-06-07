@@ -176,7 +176,11 @@ class RunLedger:
             start_ts = self._entries[0].timestamp
             end_ts = self._entries[-1].timestamp
 
-        elapsed = (end_ts - start_ts) if (start_ts and end_ts) else None
+        elapsed = (
+            (end_ts - start_ts)
+            if (start_ts is not None and end_ts is not None)
+            else None
+        )
 
         return {
             "run_id": self._run_id,

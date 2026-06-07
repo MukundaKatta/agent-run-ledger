@@ -291,6 +291,36 @@ def test_summary_has_elapsed():
     assert s["elapsed_s"] == pytest.approx(1.0)
 
 
+def test_summary_elapsed_with_epoch_start():
+    # A first timestamp of 0.0 is a valid time and must not be treated as
+    # "missing": elapsed should still be computed.
+    times = [0.0, 5.0]
+    idx = 0
+
+    def fake_clock():
+        nonlocal idx
+        v = times[min(idx, len(times) - 1)]
+        idx += 1
+        return v
+
+    ledger = RunLedger(clock=fake_clock)
+    ledger.record(EventKind.RUN_START)
+    ledger.record(EventKind.RUN_END)
+    s = ledger.summary()
+    assert s["started_at"] == 0.0
+    assert s["ended_at"] == 5.0
+    assert s["elapsed_s"] == pytest.approx(5.0)
+
+
+def test_summary_single_entry_zero_elapsed():
+    ledger = RunLedger(clock=lambda: 42.0)
+    ledger.record(EventKind.RUN_START)
+    s = ledger.summary()
+    assert s["started_at"] == 42.0
+    assert s["ended_at"] == 42.0
+    assert s["elapsed_s"] == pytest.approx(0.0)
+
+
 # ---------------------------------------------------------------------------
 # RunLedger — serialisation
 # ---------------------------------------------------------------------------
